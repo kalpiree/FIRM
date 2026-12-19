@@ -29,12 +29,6 @@ Match MovieLens titles and genres using the original movie IDs. Save the metadat
 
 ## Quick start
 
-Run the controller and pipeline tests without downloading datasets or model checkpoints.
-
-```bash
-python -m unittest discover -s tests
-```
-
 For MovieLens, set the model and [controller input](firm_blackbox_llm/controller_inputs.py) paths in a local copy of [rq1_fast.env.example](firm_blackbox_llm/configs/rq1_fast.env.example). Save it as `.env.rq1`. The controller uses fixed item embeddings, a policy configuration and the validation utility of each candidate policy.
 
 ```bash
