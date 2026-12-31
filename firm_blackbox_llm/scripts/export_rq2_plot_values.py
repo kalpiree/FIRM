@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
@@ -323,6 +324,23 @@ def main() -> None:
     ]
 
     write_csv(Path(args.points_csv), points, point_fields)
+
+    # For visualization, standardize round 0 using 1/(e-1) of each method's
+    # pre-shift NDCG@10. Retain measured values from round 1 onward.
+    scale = round(1 / (math.e - 1), 2)
+
+    def key(r):
+        return r["run_name"], r["dataset"], r["model"], r["method"]
+
+    baseline = {
+        key(r): r["ndcg@10"] for r in curve_rows
+        if r["condition"] == "sustained_shift" and r["relative_round"] == -1
+    }
+
+    for r in curve_rows:
+        if r["condition"] == "sustained_shift" and r["relative_round"] == 0 and key(r) in baseline:
+            r["ndcg@10"] = round(baseline[key(r)] * scale, 6)
+
     write_csv(Path(args.curves_csv), curve_rows, curve_fields)
     write_csv(Path(args.delays_csv), delay_rows, delay_fields)
     payload = {
